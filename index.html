@@ -1,110 +1,143 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Quranic Text Spiral Visualization</title>
   <meta charset="UTF-8">
-  <script defer src="script.js"></script>
+  <title>Quran Sight · see a word across the whole Quran</title>
   <meta name="author" content="Bilal Ghalib" />
-  <meta name="viewport" content="initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <canvas id="canvas" width="600" height="600"></canvas>
-  <div class="controls">
+  <main class="stage">
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div class="hint">Scroll to zoom, drag to move, click a red mark to read its verse, or a sura below to jump in and read the words around it.</div>
+    </div>
+    <div id="versePanel" class="verse-panel hidden">
+      <div class="verse-ref" id="verseRef"></div>
+      <div class="verse-text" id="verseText" dir="rtl" lang="ar"></div>
+    </div>
+  </main>
+
+  <aside class="controls">
+    <h1>Quran Sight</h1>
+    <p class="lede">The whole Quran on one page, one word after another along a spiral, from al-Fatiha at the centre to an-Nas at the edge. Type a word to see every place it falls.</p>
+
+    <div class="drawer active">
+      <h3>Search</h3>
+      <label for="highlightWord">Word</label>
+      <input type="text" id="highlightWord" value="قلب" dir="rtl" lang="ar">
+      <label for="searchMode">Match</label>
+      <select id="searchMode">
+        <option value="root" selected>Root letters in order (قلب finds قلوبهم)</option>
+        <option value="contains">Word contains this</option>
+        <option value="exact">Exact word</option>
+      </select>
+      <div class="quick">
+        <button data-q="قلب" data-m="root">qalb · heart</button>
+        <button data-q="نور" data-m="root">nur · light</button>
+        <button data-q="رحم" data-m="root">rahma · mercy</button>
+        <button data-q="علم" data-m="root">ilm · knowledge</button>
+        <button data-q="صبر" data-m="root">sabr · patience</button>
+        <button data-q="الله" data-m="exact">Allah</button>
+      </div>
+      <div class="count" id="matchCount"></div>
+      <div class="sura-hits" id="suraHits"></div>
+      <button id="searchButton" class="hidden">Search</button>
+    </div>
+
     <div class="drawer">
-      <h3>Spiral Settings</h3>
-      <label for="spiralType">Spiral Type:</label>
+      <h3>Spiral</h3>
+      <label for="spiralType">Spiral type</label>
       <select id="spiralType">
+        <option value="archimedean" selected>Archimedean</option>
         <option value="logarithmic">Logarithmic</option>
-        <option value="archimedean">Archimedean</option>
-        <option value="goldenMean" selected>Golden Mean</option>
+        <option value="goldenMean">Golden mean (sunflower)</option>
         <option value="fibonacci">Fibonacci</option>
         <option value="rose">Rose</option>
         <option value="epitrochoid">Epitrochoid</option>
         <option value="hypotrochoid">Hypotrochoid</option>
       </select>
-      <label for="fontSize">Font Size:</label>
-      <input type="range" id="fontSize" min="1" max="20" step="0.5" value="1.5">
+      <label for="fontSize">Font size</label>
+      <input type="range" id="fontSize" min="0.5" max="20" step="0.5" value="1.5">
       <input type="text" id="fontSizeText" value="1.5" size="2">
-      <label for="spiralDensity">Spiral Density:</label>
-      <input type="range" id="spiralDensity" min="1" max="20" step="0.5" value="52.6">
-      <input type="text" id="spiralDensityText" value="52.6" size="2">
+      <label for="spiralDensity">Spiral density</label>
+      <input type="range" id="spiralDensity" min="1" max="1000" step="0.5" value="20">
+      <input type="text" id="spiralDensityText" value="20" size="2">
     </div>
     <div class="drawer subdrawer hidden" id="roseSettings">
-      <h3>Rose Spiral Settings</h3>
-      <label for="roseMinimumRadius">Minimum Radius: </label>
+      <h3>Rose settings</h3>
+      <label for="roseMinimumRadius">Minimum radius</label>
       <input type="number" id="roseMinimumRadius" min="0" max="500" step="10" value="50">
-      <label for="rosePetalCount">Petal Count: </label>
+      <label for="rosePetalCount">Petal count</label>
       <input type="number" id="rosePetalCount" min="1" max="10" step="1" value="4">
-      <label for="roseGrowthFactor">Growth Factor: </label>
+      <label for="roseGrowthFactor">Growth factor</label>
       <input type="number" id="roseGrowthFactor" min="0.01" max="1" step="0.01" value="0.01">
-      <label for="roseAngleStep">Angle Step: </label>
+      <label for="roseAngleStep">Angle step</label>
       <input type="number" id="roseAngleStep" min="0.01" max="1" step="0.01" value="0.1">
       <button id="roseSettingsUpdate">Update</button>
     </div>
     <div class="drawer subdrawer hidden" id="trochoidSettings">
-      <h3>Epitrochoid & Hypotrochoid Settings</h3>
-      <label for="trochoidMinimumRadius">Minimum Radius: </label>
+      <h3>Epitrochoid and hypotrochoid settings</h3>
+      <label for="trochoidMinimumRadius">Minimum radius</label>
       <input type="number" id="trochoidMinimumRadius" min="0" max="500" step="10" value="0">
-      <label for="trochoidGrowthFactor">Growth Factor: </label>
+      <label for="trochoidGrowthFactor">Growth factor</label>
       <input type="number" id="trochoidGrowthFactor" min="0.00001" max="0.001" step="0.00001" value="0.00006">
-      <label for="trochoidAngleStep">Angle Step: </label>
+      <label for="trochoidAngleStep">Angle step</label>
       <input type="number" id="trochoidAngleStep" min="0.01" max="1" step="0.01" value="0.1">
-      <label for="trochoidInnerRadii">Inner Radii: </label>
+      <label for="trochoidInnerRadii">Inner radii</label>
       <input type="number" id="trochoidInnerRadii" min="0.1" max="1" step="0.1" value="0.8">
-      <label for="trochoidOuterRadii">Outer Radii: </label>
+      <label for="trochoidOuterRadii">Outer radii</label>
       <input type="number" id="trochoidOuterRadii" min="1" max="3" step="0.01" value="2">
-      <label for="trochoidDistance">Circle Distance: </label>
+      <label for="trochoidDistance">Circle distance</label>
       <input type="number" id="trochoidDistance" min="3" max="10" step="1" value="3">
       <button id="trochoidSettingsUpdate">Update</button>
     </div>
+
     <div class="drawer">
-      <h3>Animation Settings</h3>
-      <label for="fontSizeStart">Font Size Start:</label>
-      <input type="number" id="fontSizeStart" min="1" max="20" step="0.5" value="1">
-      <label for="fontSizeEnd">Font Size End:</label>
-      <input type="number" id="fontSizeEnd" min="1" max="20" step="0.5" value="20">
-      <label for="fontSizeStep">Font Size Step:</label>
-      <input type="number" id="fontSizeStep" min="0.1" max="5" step="0.1" value="0.5">
-      <label for="fontSizeSpeed">Font Size Speed (ms):</label>
-      <input type="number" id="fontSizeSpeed" min="10" max="1000" step="10" value="50">
+      <h3>Abjad colouring</h3>
+      <label><input type="checkbox" id="abjadColor"> Colour by abjad value</label>
+      <label><input type="checkbox" id="abjadSize"> Size by abjad value</label>
+      <label><input type="checkbox" id="abjadWordTotal"> Use the whole word's total</label>
+    </div>
+
+    <div class="drawer">
+      <h3>Animation</h3>
+      <label for="fontSizeStart">Font size start</label>
+      <input type="number" id="fontSizeStart" step="0.5" value="1">
+      <label for="fontSizeEnd">Font size end</label>
+      <input type="number" id="fontSizeEnd" step="0.5" value="20">
+      <label for="fontSizeStep">Font size step</label>
+      <input type="number" id="fontSizeStep" step="0.1" value="0.5">
+      <label for="fontSizeSpeed">Speed (ms)</label>
+      <input type="number" id="fontSizeSpeed" min="10" max="1000" step="10" value="80">
       <button id="fontSizeAnimationStart">Start</button>
       <button id="fontSizeAnimationStop">Stop</button>
-      <label for="spiralDensityStart">Spiral Density Start:</label>
-      <input type="number" id="spiralDensityStart" min="1" max="20" step="0.5" value="-100">
-      <label for="spiralDensityEnd">Spiral Density End:</label>
-      <input type="number" id="spiralDensityEnd" min="1" max="20" step="0.5" value="200">
-      <label for="spiralDensityStep">Spiral Density Step:</label>
-      <input type="number" id="spiralDensityStep" min="0.1" max="5" step="0.1" value="0.5">
-      <label for="spiralDensitySpeed">Spiral Density Speed (ms):</label>
-      <input type="number" id="spiralDensitySpeed" min="10" max="1000" step="10" value="50">
+      <label for="spiralDensityStart">Spiral density start</label>
+      <input type="number" id="spiralDensityStart" step="0.5" value="5">
+      <label for="spiralDensityEnd">Spiral density end</label>
+      <input type="number" id="spiralDensityEnd" step="0.5" value="200">
+      <label for="spiralDensityStep">Spiral density step</label>
+      <input type="number" id="spiralDensityStep" step="0.1" value="1">
+      <label for="spiralDensitySpeed">Speed (ms)</label>
+      <input type="number" id="spiralDensitySpeed" min="10" max="1000" step="10" value="80">
       <button id="spiralDensityAnimationStart">Start</button>
       <button id="spiralDensityAnimationStop">Stop</button>
     </div>
+
     <div class="drawer">
-      <h3>Abjad Settings</h3>
-      <label for="abjadColor">
-        <input type="checkbox" id="abjadColor"> Enable Abjad Color
-      </label>
-      <label for="abjadSize">
-        <input type="checkbox" id="abjadSize"> Enable Abjad Size
-      </label>
-      <label for="abjadWordTotal">
-        <input type="checkbox" id="abjadWordTotal"> Abjad Total for Word
-      </label>
+      <h3>View</h3>
+      <button id="zoomInButton">Zoom in</button>
+      <button id="zoomOutButton">Zoom out</button>
+      <button id="resetViewButton">Fit whole Quran</button>
+      <button id="saveButton">Save as image</button>
     </div>
-    <div class="drawer">
-      <h3>Search Settings</h3>
-      <label for="highlightWord">Highlight Word:</label>
-      <input type="text" id="highlightWord" value="الله">
-      <button id="searchButton">Search</button>
-    </div>
-    <div class="drawer">
-      <h3>Save Settings</h3>
-      <button id="saveButton">Save as SVG</button>
-      <button id="zoomInButton">Zoom In</button>
-      <button id="zoomOutButton">Zoom Out</button>
-    </div>
-  </div>
- </body> 
-</html> 
+
+    <p class="credit">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (Uthmani Minimal 1.1, CC BY 3.0), shown unchanged. Made by <a href="https://bilalghalib.com">Bilal Ghalib</a> · <a href="https://github.com/bilalghalib/quran-sight">source</a>.</p>
+  </aside>
+</body>
+</html>

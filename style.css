@@ -1,60 +1,84 @@
+* { box-sizing: border-box; }
 body {
-  font-family: Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   margin: 0;
-  padding: 20px;
-  background-color: #f0f0f0;
+  background: #f3efe6;
+  color: #2a2420;
   display: flex;
-}
-canvas {
-  background-color: white;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 600px;
-  height: 600px;
-}
-.controls {
-  margin-left: 20px;
+  gap: 20px;
   padding: 20px;
-  background-color: white;
+  min-height: 100vh;
+}
+.stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.canvas-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; }
+canvas {
+  background: #fffdf8;
   border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 300px;
-  overflow-y: scroll;
-  max-height: calc(100vh - 80px);
+  box-shadow: 0 4px 14px rgba(60, 40, 20, 0.12);
+  cursor: grab;
+  touch-action: none;
 }
-.controls h3 {
-  margin-top: 0;
-  cursor: pointer;
-}
-.controls .drawer {
-  margin-bottom: 20px;
-  border-bottom: 1px solid #ccc;
-  padding-bottom: 10px;
-}
-.drawer.subdrawer.hidden {
-  display: none;
-}
-.controls label {
-  display: block;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-.controls input[type="text"],
-.controls input[type="number"],
-.controls select {
+canvas:active { cursor: grabbing; }
+.hint { font-size: 12px; color: #8a7f74; margin-top: 6px; }
+.verse-panel {
   width: 100%;
-  padding: 5px;
-  font-size: 14px;
+  max-width: 900px;
+  background: white;
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 4px 14px rgba(60, 40, 20, 0.08);
 }
+.verse-ref { font-weight: 600; font-size: 14px; color: #6b5d50; margin-bottom: 6px; }
+.verse-text { font-family: "Noto Naskh Arabic", serif; font-size: 26px; line-height: 1.9; }
+.verse-text .sel { color: #0a58ca; font-weight: 700; }
+.verse-text .hit { color: #c8102e; font-weight: 700; }
+.hidden { display: none !important; }
+
+.controls {
+  width: 320px;
+  flex-shrink: 0;
+  padding: 18px 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(60, 40, 20, 0.08);
+  overflow-y: auto;
+  max-height: calc(100vh - 40px);
+  position: sticky;
+  top: 20px;
+}
+.controls h1 { font-size: 22px; margin: 0 0 6px; }
+.lede { font-size: 13.5px; line-height: 1.5; color: #5d5249; margin: 0 0 16px; }
+.controls h3 { margin: 0; cursor: pointer; font-size: 15px; user-select: none; }
+.controls h3::before { content: "▸ "; color: #a0948a; }
+.controls .drawer.active h3::before { content: "▾ "; }
+.controls .drawer > *:not(h3) { display: none; }
+.controls .drawer.active > *:not(h3) { display: block; }
+.controls .drawer.active > .hidden { display: none; }
+.controls .drawer.active > .quick, .controls .drawer.active > .sura-hits { display: flex; }
+.controls .drawer { margin-bottom: 14px; border-bottom: 1px solid #eee4d8; padding-bottom: 12px; }
+.controls label { margin: 10px 0 4px; font-size: 13px; color: #5d5249; }
+.controls input[type="text"], .controls input[type="number"], .controls select {
+  width: 100%; padding: 6px 8px; font-size: 14px; border: 1px solid #d9cfc3; border-radius: 6px; background: #fffdf8;
+}
+#highlightWord { font-family: "Noto Naskh Arabic", serif; font-size: 22px; }
+.controls input[type="range"] { width: 100%; }
 .controls button {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  margin-top: 10px;
-  font-size: 16px;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+  width: 100%; padding: 8px; margin-top: 8px; font-size: 14px;
+  background: #3d6b4f; color: white; border: none; border-radius: 6px; cursor: pointer;
+}
+.controls button:hover { background: #2f5640; }
+.quick { flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.controls .quick button, .controls .sura-chip {
+  width: auto; margin: 0; padding: 4px 9px; font-size: 12.5px;
+  background: #f3efe6; color: #3d342c; border: 1px solid #ddd2c4; border-radius: 999px;
+}
+.controls .quick button:hover, .controls .sura-chip:hover { background: #e9e1d4; }
+.count { margin-top: 12px; font-size: 14px; font-weight: 600; color: #c8102e; }
+.sura-hits { flex-wrap: wrap; gap: 5px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
+.credit { font-size: 12px; color: #8a7f74; line-height: 1.5; }
+.credit a { color: #3d6b4f; }
+
+@media (max-width: 820px) {
+  body { flex-direction: column; padding: 10px; }
+  .controls { width: 100%; max-height: none; position: static; }
 }
