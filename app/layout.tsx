@@ -19,6 +19,13 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic&display=swap"
           rel="stylesheet"
         />
+        {/* Visit counts (Umami on our own server, no cookies). Live addresses only. */}
+        <script
+          defer
+          src="https://stats.bilalghalib.com/script.js"
+          data-website-id="a6153c9f-aefe-4ecd-b6b7-413f20026b1d"
+          data-domains="quran.77-216-175-84.sslip.io,quran.adab.studio"
+        />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
